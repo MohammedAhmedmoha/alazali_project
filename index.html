@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html id="htmlTag" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al Azali Rent A Car | الأزلي لتأجير السيارات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #002e5b; --accent: #00d1ff; --light: #f8f9fa; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--light); transition: 0.3s; }
+        .navbar { background: var(--primary); }
+        .car-card { border: none; border-radius: 15px; transition: 0.3s; cursor: pointer; background: white; height: 100%; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .car-card:hover { transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn-reserve { background: var(--accent); color: var(--primary); font-weight: bold; border: none; }
+        .modal-header { background: var(--primary); color: white; border: none; }
+        .full-img { width: 100%; height: 300px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; }
+        /* جعل المودال يملأ الشاشة بالكامل */
+        .modal-fullscreen-custom { width: 100vw; max-width: none; height: 100%; margin: 0; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark p-3 sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">AL AZALI <span style="color: var(--accent);">RENT A CAR</span></a>
+        <button class="btn btn-outline-light btn-sm" id="langBtn" onclick="toggleLanguage()">English</button>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" id="mainTitle">أسطول سيارات الأزلي 2026</h2>
+        <p class="text-muted" id="subTitle">خدمة متميزة وتوصيل للمطار في جميع أنحاء قطر</p>
+    </div>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4" id="carGrid">
+        </div>
+</div>
+
+<div class="modal fade" id="carDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCarTitle">تفاصيل السيارة</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <img id="modalImg1" src="" class="full-img" alt="Main View">
+                            <div class="row">
+                                <div class="col-6"><img id="modalImg2" src="" class="full-img" style="height: 150px;"></div>
+                                <div class="col-6"><img id="modalImg3" src="" class="full-img" style="height: 150px;"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <h2 id="modalCarName" class="fw-bold mb-3"></h2>
+                            <h4 id="modalCarPrice" class="text-primary fw-bold mb-4"></h4>
+                            <p id="modalCarDesc" class="text-muted mb-4"></p>
+                            <div class="p-3 bg-light rounded mb-4">
+                                <h6 class="fw-bold mb-3" id="specTitle">المواصفات التقنية:</h6>
+                                <ul id="modalCarSpecs"></ul>
+                            </div>
+                            <a id="whatsappBtn" href="" class="btn btn-success btn-lg w-100 py-3"><i class="fab fa-whatsapp"></i> <span id="btnText">حجز عبر الواتساب</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-5 mt-5">
+    <div class="container">
+        <p id="footerLoc">الأزلي لتأجير السيارات - طريق سلوى - الدوحة</p>
+        <p class="fw-bold" id="devBy">تطوير: محمد أحمد</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentLang = 'ar';
+    const cars = [
+        {
+            id: 1,
+            name_ar: "نيسان صني 2024", name_en: "Nissan Sunny 2024",
+            price_ar: "95 ر.ق / يوم", price_en: "95 QAR / Day",
+            desc_ar: "سيارة اقتصادية بامتياز، تكييف قوي جداً وموفرة للبترول.", desc_en: "Excellent economy car, very strong A/C, and fuel-efficient.",
+            img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800",
+            specs_ar: ["5 مقاعد", "أوتوماتيك", "بلوتوث"], specs_en: ["5 Seats", "Automatic", "Bluetooth"]
+        },
+        {
+            id: 2,
+            name_ar: "تويوتا لاندكروزر", name_en: "Toyota Land Cruiser",
+            price_ar: "650 ر.ق / يوم", price_en: "650 QAR / Day",
+            desc_ar: "وحش الطرق الوعرة، فخامة وقوة لا تضاهى.", desc_en: "King of off-road, unmatched luxury and power.",
+            img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800",
+            specs_ar: ["7 مقاعد", "دفع رباعي", "ثلاجة"], specs_en: ["7 Seats", "4x4 Drive", "Cooler Box"]
+        },
+        {
+            id: 3,
+            name_ar: "مرسيدس C-Class", name_en: "Mercedes C-Class",
+            price_ar: "400 ر.ق / يوم", price_en: "400 QAR / Day",
+            desc_ar: "الأناقة الألمانية والراحة الفائقة.", desc_en: "German elegance and ultimate comfort.",
+            img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800",
+            specs_ar: ["5 مقاعد", "بريميوم", "نظام ذكي"], specs_en: ["5 Seats", "Premium", "Smart System"]
+        }
+        // يمكن إضافة باقي الـ 6 سيارات بنفس النمط هنا
+    ];
+
+    function renderCars() {
+        const grid = document.getElementById('carGrid');
+        grid.innerHTML = '';
+        cars.forEach(car => {
+            grid.innerHTML += `
+                <div class="col">
+                    <div class="card car-card p-2" onclick="showDetails(${car.id})">
+                        <img src="${car.img}" class="card-img p-2 rounded" style="height:200px; object-fit:cover;">
+                        <div class="card-body text-center">
+                            <h5 class="fw-bold">${currentLang === 'ar' ? car.name_ar : car.name_en}</h5>
+                            <p class="text-primary fw-bold">${currentLang === 'ar' ? car.price_ar : car.price_en}</p>
+                            <button class="btn btn-reserve w-100">${currentLang === 'ar' ? 'عرض التفاصيل' : 'View Details'}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function showDetails(id) {
+        const car = cars.find(c => c.id === id);
+        document.getElementById('modalCarName').innerText = currentLang === 'ar' ? car.name_ar : car.name_en;
+        document.getElementById('modalCarPrice').innerText = currentLang === 'ar' ? car.price_ar : car.price_en;
+        document.getElementById('modalCarDesc').innerText = currentLang === 'ar' ? car.desc_ar : car.desc_en;
+        document.getElementById('modalImg1').src = car.img;
+        document.getElementById('modalImg2').src = car.img; // هنا تضع صور إضافية حقيقية
+        document.getElementById('modalImg3').src = car.img;
+        
+        const specsList = document.getElementById('modalCarSpecs');
+        specsList.innerHTML = '';
+        const specs = currentLang === 'ar' ? car.specs_ar : car.specs_en;
+        specs.forEach(s => specsList.innerHTML += `<li>${s}</li>`);
+        
+        document.getElementById('whatsappBtn').href = `https://wa.me/97455861144?text=Booking: ${car.name_en}`;
+        
+        new bootstrap.Modal(document.getElementById('carDetailModal')).show();
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        document.getElementById('htmlTag').lang = currentLang;
+        document.getElementById('htmlTag').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'العربية';
+        document.getElementById('mainTitle').innerText = currentLang === 'ar' ? 'أسطول سيارات الأزلي 2026' : 'Al Azali Fleet 2026';
+        document.getElementById('subTitle').innerText = currentLang === 'ar' ? 'خدمة متميزة وتوصيل للمطار' : 'Premium service & Airport delivery';
+        document.getElementById('footerLoc').innerText = currentLang === 'ar' ? 'الأزلي لتأجير السيارات - الدوحة' : 'Al Azali Rent A Car - Doha';
+        document.getElementById('devBy').innerText = currentLang === 'ar' ? 'تطوير: محمد أحمد' : 'Developed by: Mohamed Ahmed';
+        renderCars();
+    }
+
+    renderCars(); // تشغيل أولي
+</script>
+</body>
+</html>
+
